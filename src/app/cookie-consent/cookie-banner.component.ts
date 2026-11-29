@@ -1,6 +1,7 @@
-import { afterNextRender, Component, effect, inject, output, signal, untracked, ViewEncapsulation } from '@angular/core';
+import { afterNextRender, Component, computed, effect, inject, output, signal, untracked, ViewEncapsulation } from '@angular/core';
 import { Dialog } from 'primeng/dialog';
 import { ConsentChoice, ConsentService } from './consent.service';
+import { COOKIE_CATEGORIES } from './cookie-list';
 
 type CategoryKey = keyof ConsentChoice;
 
@@ -21,29 +22,21 @@ export class CookieBannerComponent {
   /** „Politica de cookies” e fereastra din AppComponent. */
   readonly openPolicy = output<void>();
 
-  readonly categories: ReadonlyArray<{ key: CategoryKey; name: string; who: string; text: string }> = [
-    {
-      key: 'statistici',
-      name: 'Statistici',
-      who: 'Google Analytics',
-      text: 'Ne arată câți oameni vizitează site-ul și ce pagini citesc, ca să-l facem mai bun. Datele ajung la Google, inclusiv în SUA.',
-    },
-    {
-      key: 'marketing',
-      name: 'Marketing',
-      who: 'Google Ads, Meta (Facebook, Instagram), TikTok',
-      text: 'Ne arată dacă reclamele noastre aduc oameni pe site. Datele ajung la Google, Meta și TikTok, inclusiv în afara UE.',
-    },
-    {
-      key: 'video',
-      name: 'Videoclipuri YouTube',
-      who: 'YouTube (Google)',
-      text: 'Încarcă videoclipurile direct în pagină. YouTube salvează date în browserul tău și află ce videoclipuri vezi.',
-    },
-  ];
+  /** Categoriile, textele și cookie-urile lor: aceeași listă ca în „Politica de cookies”. */
+  readonly categories = COOKIE_CATEGORIES;
 
   /** Comutatoarele din fereastră; pornesc de la alegerea salvată (sau oprite) de fiecare dată când se deschide. */
   readonly draft = signal<ConsentChoice>({ statistici: false, marketing: false, video: false });
+  /** Data și codul ultimei alegeri, cum apar în fereastră. */
+  readonly receipt = computed(() => {
+    const r = this.consent.receipt();
+    if (!r) {
+      return null;
+    }
+    const when = new Date(r.data);
+    const date = Number.isNaN(when.getTime()) ? r.data : when.toLocaleString('ro-RO', { dateStyle: 'long', timeStyle: 'short' });
+    return { id: r.id, date };
+  });
   /** Pe telefon fereastra urcă de jos, pe toată lățimea. */
   readonly onPhone = signal(false);
 

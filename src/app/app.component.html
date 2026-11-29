@@ -52,7 +52,7 @@
       <button type="button" class="footer-chip" (click)="showTermenii()">Termenii și condițiile</button>
       <button type="button" class="footer-chip" (click)="showCookies()">Politica de cookies</button>
       <button type="button" class="footer-chip" (click)="showCookieSettings()">Setări cookie-uri</button>
-      <button type="button" class="footer-chip" (click)="showContact()">Contact</button>
+      <a class="footer-chip" routerLink="/contact">Contact</a>
     </div>
   </footer>
 </div>
@@ -198,8 +198,8 @@
     [breakpoints]="{ '1199px': '75vw', '575px': '90vw' }">
     <!-- Zona derulabilă primește focus, ca textul lung să se poată citi și din tastatură. -->
     <div class="dialog-scroll" tabindex="0" aria-label="Politica de cookies">
-        <!-- Lista trebuie să rămână la zi cu etichetele din GTM-N3527C3S și cu bannerul (cookie-consent). Dacă se adaugă
-             o unealtă nouă (de exemplu Hotjar), se adaugă aici și în banner, iar CONSENT_VERSION crește. -->
+        <!-- Cookie-urile pe categorii vin din cookie-consent/cookie-list.ts, aceeași listă ca în „Setări cookie-uri”.
+             La o unealtă nouă în GTM-N3527C3S se completează lista și textele de mai jos, iar CONSENT_VERSION crește. -->
         <p>Ultima actualizare: noiembrie 2026.</p>
         <p>Site-ul hai-în-sat.ro este administrat de S.C. CORUXMAN IMPEX S.R.L. Aici afli ce cookie-uri și tehnologii
           asemănătoare folosim, la ce ne folosesc, cât timp rămân în browserul tău și cum îți schimbi alegerea.</p>
@@ -212,75 +212,73 @@
         <p>La prima vizită îți arătăm un banner. Cookie-urile necesare funcționează mereu, pentru că fără ele site-ul nu
           poate funcționa (art. 4 alin. (6) din Legea nr. 506/2004). Pe celelalte le folosim doar cu acordul tău (art. 4
           alin. (5) din Legea nr. 506/2004 și art. 6 alin. (1) lit. a) din GDPR). Până nu alegi, nu se încarcă nimic de
-          la Google, Meta, TikTok sau YouTube. Dacă refuzi, site-ul funcționează la fel; doar videoclipurile nu se mai
+          la Google, Microsoft, Meta, TikTok sau YouTube. Dacă refuzi, site-ul funcționează la fel; doar videoclipurile nu se mai
           încarcă în pagină, dar le poți deschide pe YouTube.</p>
         <p>Alegerea ta se păstrează 12 luni. Te întrebăm din nou după aceea sau dacă schimbăm lista de mai jos. Îți poți
           schimba sau retrage acordul oricând, din
           <button type="button" class="policy-link" (click)="cookies = false; showCookieSettings()">Setări cookie-uri</button>,
           buton care există și în subsolul fiecărei pagini.</p>
+        <p>Ca să putem dovedi alegerea ta, cum cere legea (art. 7 alin. (1) din GDPR), o notăm pe serverul nostru: un
+          cod aleator, ținut și în cookie-ul hai_consimtamant, data și ora, ce ai ales și versiunea acestui text. Nu
+          notăm adresa IP și nu te putem identifica după cod. Păstrăm aceste note 24 de luni. Codul tău apare în
+          „Setări cookie-uri”.</p>
 
-        <h3>1. Necesare (mereu active)</h3>
+        @for (category of cookieCategories; track category.key) {
+          <h3>{{ $index + 1 }}. {{ category.name }} ({{ category.key === 'necesare' ? 'mereu active' : 'doar cu acordul tău' }})</h3>
+          <p>{{ category.text }}</p>
+          <ul>
+            @for (cookie of category.cookies; track cookie.name) {
+              <li><b>{{ cookie.name }}</b> ({{ cookie.who }}; {{ cookie.duration }}). {{ cookie.what }}</li>
+            }
+          </ul>
+        }
+
+        <h3>Ce fac Google, Microsoft, Meta și TikTok cu datele</h3>
+        <p>Noi răspundem de ce se strânge pe site și de trimiterea datelor. Ce fac mai departe cu ele hotărăsc aceste
+          companii, după politicile lor.</p>
         <ul>
-          <li><b>hai_consimtamant</b>, pus de Hai în sat: ține minte alegerea ta din banner. Durată: 12 luni.</li>
-          <li><b>firebaseLocalStorageDb</b> (memoria browserului), pus de Google Firebase pentru noi: păstrează
-            autentificarea administratorilor site-ului, doar după ce se autentifică. Durată: până la deconectare.</li>
+          <li><b>Google Analytics</b> lucrează pentru noi: ne face statisticile. <b>Google Ads</b> măsoară dacă
+            reclamele noastre aduc vizite; am oprit folosirea datelor pentru reclame personalizate. Vezi
+            <a href="https://policies.google.com/technologies/partner-sites?hl=ro" target="_blank" rel="noopener">cum
+            folosește Google datele de pe site-urile care îi folosesc serviciile</a>.</li>
+          <li><b>Microsoft Clarity</b> reface vizita ca pe o înregistrare: ce pagini vezi, unde dai clic și cât
+            derulezi. Ce scrii în formulare e ascuns. Microsoft răspunde singur de aceste date și le poate folosi și
+            ca să-și îmbunătățească serviciile; trimiterea lor către serviciul de reclame Microsoft am oprit-o.
+            Înregistrările se păstrează 30 de zile, unele până la 9 luni. Vezi
+            <a href="https://www.microsoft.com/ro-ro/privacy/privacystatement" target="_blank" rel="noopener">declarația
+            de confidențialitate Microsoft</a>.</li>
+          <li><b>Meta</b> (Facebook, Instagram) primește date despre vizita ta: paginile văzute, identificatorul din
+            cookie, adresa IP și browserul. Le poate lega de contul tău și le folosește ca să măsoare reclamele, să
+            aleagă reclamele pe care ți le arată și să-și îmbunătățească serviciile. Vezi
+            <a href="https://www.facebook.com/privacy/policy/" target="_blank" rel="noopener">politica de
+            confidențialitate Meta</a>.</li>
+          <li><b>TikTok</b> primește aceleași feluri de date și le folosește în aceleași scopuri. Vezi
+            <a href="https://www.tiktok.com/legal/page/eea/privacy-policy/ro" target="_blank" rel="noopener">politica de
+            confidențialitate TikTok</a>.</li>
+          <li><b>YouTube</b> (Google) află ce videoclipuri vezi pe site, după ce le accepți. Vezi
+            <a href="https://policies.google.com/privacy?hl=ro" target="_blank" rel="noopener">politica de
+            confidențialitate Google</a>.</li>
         </ul>
-
-        <h3>2. Statistici (doar cu acordul tău)</h3>
-        <ul>
-          <li><b>_ga</b>, pus de Google Analytics: deosebește vizitatorii între ei, fără să ne spună cine sunt. Durată: 2 ani.</li>
-          <li><b>_ga_…</b>, pus de Google Analytics: ține minte vizita în curs. Durată: 2 ani.</li>
-        </ul>
-
-        <h3>3. Marketing (doar cu acordul tău)</h3>
-        <ul>
-          <li><b>_gcl_au</b>, pus de Google Ads: arată dacă o vizită vine dintr-o reclamă de-a noastră. Durată: 90 de zile.</li>
-          <li><b>_fbp</b>, pus de Meta (Facebook, Instagram): arată dacă reclamele noastre aduc vizite. Durată: 90 de zile.</li>
-          <li><b>_fbc</b>, pus de Meta: apare doar când vii pe site dintr-o reclamă Meta. Durată: 90 de zile.</li>
-          <li><b>_ttp</b>, <b>ttcsid</b> și <b>ttcsid_…</b>, puse de TikTok: arată dacă reclamele noastre de pe TikTok
-            aduc vizite (pixelul TikTok mai poate pune, de exemplu, <b>_tt_enable_cookie</b> sau <b>ttclid</b>, când
-            vii dintr-o reclamă TikTok). Durată: 13 luni de la ultima folosire.</li>
-        </ul>
-
-        <h3>4. Videoclipuri YouTube (doar cu acordul tău)</h3>
-        <p>Videoclipurile se încarcă de pe YouTube (Google), în modul de confidențialitate avansată. După acord, YouTube
-          salvează în memoria browserului date tehnice și despre vizionare (de exemplu yt-player-caption-persistence,
-          ytidb::LAST_RESULT_ENTRY_KEY, YtIdbMeta) și primește statistici despre ce vezi. Duratele le stabilește YouTube.</p>
+        <p>Reclamele personalizate le poți opri și direct la aceste companii: din
+          <a href="https://myadcenter.google.com/" target="_blank" rel="noopener">setările de reclame Google</a>, din
+          <a href="https://www.facebook.com/adpreferences" target="_blank" rel="noopener">preferințele de reclame
+          Meta</a> sau de pe
+          <a href="https://www.youronlinechoices.com/ro/" target="_blank" rel="noopener">youronlinechoices.com</a>.</p>
 
         <h3>Datele în afara UE</h3>
-        <p>Google și Meta pot prelucra datele și în SUA. Ambele companii participă la cadrul UE–SUA pentru protecția
-          datelor (EU-U.S. Data Privacy Framework), recunoscut de Comisia Europeană.</p>
+        <p>Google, Microsoft și Meta pot prelucra datele și în SUA. Toate trei participă la cadrul UE–SUA pentru
+          protecția datelor (EU-U.S. Data Privacy Framework), recunoscut de Comisia Europeană.</p>
         <p>TikTok poate transfera datele în afara Spațiului Economic European (de exemplu în SUA și Singapore) și permite
           accesul la ele, de la distanță, și din alte țări, inclusiv China, pe baza clauzelor contractuale standard ale
           Comisiei Europene. Detaliile sunt în politica de confidențialitate TikTok.</p>
 
         <h3>Cum ștergi cookie-urile</h3>
-        <p>Când îți retragi acordul din „Setări cookie-uri”, ștergem cookie-urile Google Analytics, Google Ads, Meta și
-          TikTok de pe site. Datele salvate de YouTube și orice alte cookie-uri le poți șterge din setările browserului.</p>
+        <p>Când îți retragi acordul din „Setări cookie-uri”, ștergem cookie-urile Google Analytics, Microsoft Clarity,
+          Google Ads, Meta și TikTok de pe site. Datele salvate de YouTube și orice alte cookie-uri le poți șterge din setările browserului.
+          Tot de acolo poți bloca de la început cookie-urile altor companii (cookie-urile terților).</p>
 
         <h3>Întrebări</h3>
         <p>Ne poți scrie la <a [href]="links.mailto">contact&#64;hai-în-sat.ro</a>. Ai și dreptul să depui o plângere la
           Autoritatea Națională de Supraveghere a Prelucrării Datelor cu Caracter Personal (www.dataprotection.ro).</p>
     </div>
   </p-dialog>
-
-<p-dialog closeAriaLabel="Închide"
-  header="Contact"
-  [modal]="true"
-  [(visible)]="contact"
-  [style]="{ width: '30rem' }"
-  [breakpoints]="{ '1199px': '75vw', '575px': '90vw' }">
-  <div class="contact-info">
-    <div class="contact-info__head">
-      <img class="contact-info__logo" alt="" src="assets/logo.avif" width="96" height="96" />
-      <h2>Contactează-ne și hai în sat!</h2>
-    </div>
-    <ul class="contact-info__list">
-      <li><a [href]="links.instagram" target="_blank" rel="noopener"><img src="assets/instagram.avif" class="images-style" alt="" />Instagram</a></li>
-      <li><a [href]="links.facebook" target="_blank" rel="noopener"><img src="assets/facebook.avif" class="images-style" alt="" />Facebook</a></li>
-      <li><a [href]="links.tiktok" target="_blank" rel="noopener"><img src="assets/tiktok.avif" class="images-style" alt="" />TikTok</a></li>
-      <li><a href="tel:+40728140628"><img src="assets/phone.avif" class="images-style" alt="" />0728 140 628</a></li>
-      <li><a [href]="links.mailto"><img src="assets/envelope-solid.svg" class="images-style" alt="" /><span class="contact-info__email">contact&#64;hai-în-sat.ro</span></a></li>
-    </ul>
-  </div>
-</p-dialog>

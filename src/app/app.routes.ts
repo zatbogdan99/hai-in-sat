@@ -11,6 +11,7 @@ import { NewLandingPageComponent } from './new-landing-page/new-landing-page.com
 import { LoginComponent } from './login/login.component';
 import { authGuard } from './guards/auth.guard';
 import { NotFoundComponent } from './not-found/not-found.component';
+import { ContactPageComponent } from './contact-page/contact-page.component';
 
 export const appRoutes: Routes = [
   { path: '', pathMatch: 'full', component: NewLandingPageComponent },
@@ -21,8 +22,9 @@ export const appRoutes: Routes = [
   // și, încărcată direct, arăta satul lunii; acum duce la lista satelor (server.ts răspunde cu 301).
   { path: 'sate/:slug', component: InfoPageComponent },
   { path: 'info-page', redirectTo: 'oltenia-de-sub-munte', pathMatch: 'full' },
-  // Pagina de contact a fost scoasă: datele de contact sunt în fereastra Contact (butonul din subsol).
-  { path: 'contact-us', redirectTo: '', pathMatch: 'full' },
+  { path: 'contact', component: ContactPageComponent },
+  // Adresa veche a paginii de contact (server.ts răspunde cu 301).
+  { path: 'contact-us', redirectTo: 'contact', pathMatch: 'full' },
   { path: 'oltenia-de-sub-munte', component: UnderTheMountainComponent },
   // „Vezi zona” a fost scoasă: „Cumpără” repeta două anunțuri din /proprietati, iar „Închiriază” era doar „Va urma”.
   { path: 'see-the-area', redirectTo: 'proprietati', pathMatch: 'full' },

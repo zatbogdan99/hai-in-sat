@@ -1,0 +1,205 @@
+/* Pagina Contact: așezarea și distanțele din mockup-ul „redesign Claude”, în culorile și fontul site-ului (bleumarin,
+   crem, Libre Baskerville), alese pe 19 nov 2026. Mărimile sunt în rem (px din mockup / 16): pe laptopul de referință
+   ies ca în mockup, iar pe celelalte ecrane urmează scara site-ului, ca restul paginilor. */
+:host {
+  --cp-ground: #f4efe5;
+  --cp-surface: #ffffff;
+  --cp-ink: #111111;
+  --cp-muted: #334155;
+  --cp-line: #e2d8c3;
+  --cp-line-strong: #c9bda5;
+  --cp-navy: #042677;
+  --cp-hover: #e9dfc9;
+  /* Portocaliul și bleumarinul butonului „HAI ÎN SAT” (5,7:1); la trecerea cu mouse-ul, 4,8:1. */
+  --cp-accent: #f59533;
+  --cp-accent-hover: #e8861f;
+  --cp-accent-ink: #0b2f6b;
+  --cp-gutter: clamp(1.25rem, 4vw, 3rem);
+  /* Distanța de deasupra și de dedesubtul conținutului: 2rem pe telefon, 4rem pe laptop. */
+  --cp-pad-block: clamp(2rem, 5vw, 4rem);
+  /* Umple tot spațiul dintre antet și subsol: pe pagina asta `.app-main` e coloană flex (styles.scss). */
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
+  background: var(--cp-ground);
+  color: var(--cp-ink);
+  font-family: var(--font-base);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+/* Conținutul stă la mijloc pe verticală, între antet și subsol (cerut pe 26 nov 2026): spațiul liber se împarte
+   în mod egal între cei doi distanțieri. Când pagina e mai înaltă decât ecranul (pe telefoane), sub conținut rămân
+   6rem până la subsol, ca înainte. */
+:host::before,
+:host::after {
+  content: '';
+  flex: 1 1 0;
+}
+
+:host::after {
+  min-height: calc(6rem - var(--cp-pad-block));
+}
+
+.cp {
+  flex: none;
+}
+
+.cp__split {
+  box-sizing: border-box;
+  max-width: calc(77.5rem + 2 * var(--cp-gutter));
+  margin-inline: auto;
+  padding: var(--cp-pad-block) var(--cp-gutter);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(2rem, 6vw, 5rem);
+  align-items: start;
+}
+
+.cp__eyebrow {
+  display: block;
+  margin-bottom: 0.75rem;
+  font-size: max(var(--fs-min), 0.875rem);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cp-navy);
+}
+
+.cp__title {
+  margin: 0;
+  font-weight: 400;
+  font-size: clamp(2.25rem, 1.3rem + 4vw, 4.25rem);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.cp__lead {
+  margin: 1rem 0 0;
+  max-width: 62ch;
+  font-size: 1.25rem;
+  line-height: 1.5;
+  color: var(--cp-muted);
+}
+
+.cp__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 2rem;
+}
+
+.cp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem;
+  padding: 0.625rem 1.25rem;
+  border: 2px solid var(--cp-accent);
+  border-radius: 0.375rem;
+  background: var(--cp-accent);
+  color: var(--cp-accent-ink);
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 160ms, border-color 160ms, transform 160ms;
+
+  &:active {
+    transform: translateY(1px);
+  }
+}
+
+.cp-btn--ghost {
+  background: transparent;
+  border-color: var(--cp-line-strong);
+  color: var(--cp-ink);
+}
+
+.cp__list {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  a {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 1rem;
+    align-items: center;
+    min-height: 4rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--cp-line);
+    border-radius: 0.75rem;
+    background: var(--cp-surface);
+    color: var(--cp-ink);
+    text-decoration: none;
+  }
+}
+
+.cp__text {
+  display: grid;
+  gap: 0.125rem;
+
+  strong {
+    overflow-wrap: anywhere;
+  }
+
+  span {
+    font-size: max(var(--fs-min), 0.875rem);
+    color: var(--cp-muted);
+  }
+}
+
+.cp__icon {
+  width: 1em;
+  height: 1em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cp__icon--lead {
+  width: 1.375rem;
+  height: 1.375rem;
+}
+
+/* Citit doar de cititoarele de ecran. */
+.cp__hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Bleumarin, ca în restul site-ului: portocaliul pe crem ar avea doar 2:1. */
+a:focus-visible {
+  outline: 3px solid var(--cp-navy);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .cp-btn:hover {
+    background: var(--cp-accent-hover);
+    border-color: var(--cp-accent-hover);
+  }
+
+  .cp-btn--ghost:hover,
+  .cp__list a:hover {
+    background: var(--cp-hover);
+    border-color: var(--cp-navy);
+  }
+}
+
+@media (max-width: 860px) {
+  .cp__split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

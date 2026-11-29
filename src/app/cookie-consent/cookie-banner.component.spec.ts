@@ -3,6 +3,7 @@ import { provideNoopAnimations } from '@angular/platform-browser/animations';
 
 import { CookieBannerComponent } from './cookie-banner.component';
 import { CONSENT_COOKIE, ConsentService } from './consent.service';
+import { COOKIE_CATEGORIES } from './cookie-list';
 
 function clearConsentCookie(): void {
   document.cookie = `${CONSENT_COOKIE}=; Max-Age=0; Path=/`;
@@ -27,6 +28,7 @@ describe('CookieBannerComponent', () => {
     consent = TestBed.inject(ConsentService);
     spyOn<any>(consent, 'appendScript');
     spyOn<any>(consent, 'reloadPage');
+    spyOn<any>(consent, 'sendLog').and.returnValue(Promise.resolve(true));
     fixture = TestBed.createComponent(CookieBannerComponent);
     fixture.detectChanges();
   });
@@ -52,7 +54,7 @@ describe('CookieBannerComponent', () => {
     const refuse = button(bar()!, 'Refuz toate');
 
     expect(accept.className).toBe(refuse.className);
-    expect(button(bar()!, 'Aleg eu')).toBeTruthy();
+    expect(button(bar()!, 'Preferințe')).toBeTruthy();
 
     refuse.click();
     fixture.detectChanges();
@@ -65,7 +67,7 @@ describe('CookieBannerComponent', () => {
   it('opens "Setări cookie-uri" with every category off and saves only what was switched on', async () => {
     consent.init();
     fixture.detectChanges();
-    button(bar()!, 'Aleg eu').click();
+    button(bar()!, 'Preferințe').click();
     fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();
@@ -87,6 +89,34 @@ describe('CookieBannerComponent', () => {
     expect(consent.marketing()).toBeFalse();
     expect(consent.video()).toBeFalse();
     expect(consent.settingsOpen()).toBeFalse();
+  });
+
+  it('lists the cookies of every category, folded, and shows the date and code of the last choice', async () => {
+    consent.init();
+    fixture.detectChanges();
+    button(bar()!, 'Refuz toate').click();
+    await Promise.resolve();
+    consent.openSettings();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const dialogs = document.querySelectorAll<HTMLElement>('.p-dialog.cc-dialog');
+    const dialog = dialogs[dialogs.length - 1];
+    const lists = Array.from(dialog.querySelectorAll<HTMLDetailsElement>('details.cc-list'));
+    // Câte o listă pentru Necesare, Statistici, Marketing și Videoclipuri, toate pliate la deschidere.
+    expect(lists.length).toBe(COOKIE_CATEGORIES.length);
+    expect(lists.every((list) => !list.open)).toBeTrue();
+    expect(lists.map((list) => list.querySelector('summary')!.textContent!.trim())).toEqual(Array(4).fill('Vezi cookie-urile'));
+    // Aceleași nume ca în lista comună cu „Politica de cookies”.
+    const names = Array.from(dialog.querySelectorAll('.cc-list__name')).map((n) => n.textContent!.trim());
+    expect(names).toEqual(COOKIE_CATEGORIES.flatMap((category) => category.cookies.map((cookie) => cookie.name)));
+    expect(names).toContain('_ga');
+    expect(names).toContain('_fbp');
+
+    const receipt = dialog.querySelector('.cc-receipt')!.textContent!;
+    expect(receipt).toContain('Ultima ta alegere');
+    expect(receipt).toContain(consent.receipt()!.id);
   });
 
   it('asks the app to open the cookie policy', () => {

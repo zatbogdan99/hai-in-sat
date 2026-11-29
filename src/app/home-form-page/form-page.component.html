@@ -1,167 +1,119 @@
-<p-toast></p-toast>
-<div class="page-beige">
-  <div *ngIf="loadingService.loading$ | async" class="spinner-container">
-    <p-progressSpinner></p-progressSpinner>
-  </div>
-  <div class="parent-container">
-    <h1 class="form-hero-title">Spune-ne ce cauți,<br>iar noi găsim pentru tine</h1>
-    <p class="form-hero-subtitle">Fie că visezi la o casă tradițională sau un teren unde să-ți construiești locul tău, noi suntem aici să te ajutăm să-l găsești. Lasă datele tale, iar echipa noastră revine cu variante reale, din zonă.</p>
-  <div class="large-screen">
-
-    <!-- PrimeNG 20.4 pune autofocus pe radiouri și bife dacă nu primesc explicit [autofocus]="false": pagina sărea la „CASĂ”. -->
-    <!-- Fiecare câmp are mesajul lui dedesubt, ca în „Vreau și eu!” de pe /proprietati. -->
-    <div class="div-style" [formGroup]="formGroup">
-      <div class="form-field form-field--wide">
-        <p-float-label>
-          <input class="name-style" style="width: 100%" type="text" pInputText id="name" formControlName="name" autocomplete="family-name">
-          <label for="name">Nume (obligatoriu)</label>
-        </p-float-label>
-        <small class="field-error" *ngIf="showError('name', 'required')">Numele este obligatoriu.</small>
-      </div>
-      <div class="form-field form-field--wide">
-        <p-float-label>
-          <input style="padding: 0.625rem; width: 100%" type="text" pInputText id="surname" formControlName="surname" autocomplete="given-name">
-          <label for="surname">Prenume (obligatoriu)</label>
-        </p-float-label>
-        <small class="field-error" *ngIf="showError('surname', 'required')">Prenumele este obligatoriu.</small>
-      </div>
-      <div class="form-field form-field--wide">
-        <p-float-label>
-          <input style="padding: 0.625rem; width: 100%" type="tel" inputmode="numeric" pInputText id="phoneNumber" formControlName="phoneNumber" autocomplete="tel">
-          <label for="phoneNumber">Telefon (obligatoriu)</label>
-        </p-float-label>
-        <small class="field-error" *ngIf="showError('phoneNumber', 'required')">Telefonul este obligatoriu.</small>
-        <small class="field-error" *ngIf="showError('phoneNumber', 'pattern')">Numărul de telefon trebuie să conțină doar cifre.</small>
-        <small class="field-error" *ngIf="!showError('phoneNumber', 'pattern') && showError('phoneNumber', 'minlength')">Numărul de telefon trebuie să aibă minimum 10 cifre.</small>
-      </div>
-      <div class="form-field form-field--wide">
-        <p-float-label>
-          <input style="padding: 0.625rem; width: 100%" type="email" pInputText id="mail" formControlName="mail" autocomplete="email">
-          <label for="mail">E-mail (obligatoriu)</label>
-        </p-float-label>
-        <small class="field-error" *ngIf="showError('mail', 'required')">Adresa de e-mail este obligatorie.</small>
-        <small class="field-error" *ngIf="showError('mail', 'email')">Adresa de e-mail nu este validă.</small>
-      </div>
-
-      <div class="form-field">
-        <p-float-label>
-          <textarea rows="5" cols="44" pInputTextarea id="details" formControlName="details"></textarea>
-          <label for="details">Detalii (obligatoriu)</label>
-        </p-float-label>
-        <small class="field-error" *ngIf="showError('details', 'required')">Spune-ne pe scurt ce cauți.</small>
-      </div>
-      <div class="property-type-section">
-        <h2 class="property-type-title">Ce cauți?</h2>
-        <div class="property-type-options">
-          <div class="property-type-option">
-            <p-radioButton [autofocus]="false" name="propertyType" [value]="PropertyType.HOUSE" formControlName="propertyType" inputId="optHouse"></p-radioButton>
-            <label for="optHouse" class="pill-label">CASĂ</label>
-          </div>
-          <div class="property-type-option">
-            <p-radioButton [autofocus]="false" name="propertyType" [value]="PropertyType.LAND" formControlName="propertyType" inputId="optLand"></p-radioButton>
-            <label for="optLand" class="pill-label">TEREN</label>
-          </div>
-        </div>
-      </div>
-
-      <div style="display: flex; align-items: center; gap: 0.75rem;">
-        <p-checkbox [autofocus]="false" formControlName="terms" [binary]="true" inputId="terms" ariaLabelledBy="consent-text-desktop"></p-checkbox>
-        <p class="consent-text consent-desktop" id="consent-text-desktop" style="padding-left: 1rem"><label for="terms">Sunt de acord cu</label> <button type="button" class="link-button" (click)="openTermenii()">termenii și condițiile</button> și <button type="button" class="link-button" (click)="openPolitica()">politica de confidențialitate</button> (obligatoriu)</p>
-      </div>
-      <small class="field-error field-error--consent" *ngIf="showError('terms', 'required')">Bifează acordul ca să-ți putem trimite variante.</small>
-<!--      //TODO scos temporar-->
-<!--      <div [formGroup]="formGroup" style="display: flex; align-items: center; gap: 0.75rem; margin-top: 0.5rem;">-->
-<!--        <p-checkbox formControlName="newsletter" [binary]="true" inputId="newsletter"></p-checkbox>-->
-<!--        <h3 style="padding-left: 1rem">Ma abonez la newsletter pentru a afla mai multe despre zonă si propietati noi</h3>-->
-<!--      </div>-->
-
-      <!-- Text bleumarin pe portocaliu: 5,7:1 (albul avea 2,3:1). -->
-      <span style="margin-bottom: 2rem;">
-      <button type="button" style="background: #f59533; border-color: #f59533; color: #0b2f6b" pButton pRipple label="HAI ÎN SAT" class="p-button-success" (click)="sendRequest()"></button>
-    </span>
-
+<div class="fp">
+  <div class="fp__split">
+    <div>
+      <span class="fp__eyebrow">Găsește-mi locul</span>
+      <h1 class="fp__title">Spune-ne ce cauți, iar noi găsim pentru tine</h1>
+      <p class="fp__lead">Fie că visezi la o casă tradițională sau un teren unde să-ți construiești locul tău, noi suntem aici să te ajutăm să-l găsești. Lasă datele tale, iar echipa noastră revine cu variante reale, din zonă.</p>
+      <!-- role="list": fără marcatori, Safari ar pierde altfel lista pentru cititoarele de ecran. -->
+      <ol class="fp__steps" role="list">
+        <li><h2>Completezi formularul</h2><p>Durează câteva minute.</p></li>
+        <li><h2>Te contactăm noi</h2><p>La telefonul sau e-mailul lăsat de tine.</p></li>
+      </ol>
     </div>
 
-    <img class="bg" alt="" src="assets/logo.avif" />
-</div>
-
-<!-- The form controls retain their existing responsive layouts. -->
-<div class="small-screen">
-  <div>
-    <div class="div-style" [formGroup]="formGroup">
-      <div class="form-field">
-        <p-float-label>
-          <input type="text" pInputText id="name-mobile" formControlName="name" autocomplete="family-name">
-          <label for="name-mobile">Nume (obligatoriu)</label>
-        </p-float-label>
-        <small class="field-error" *ngIf="showError('name', 'required')">Numele este obligatoriu.</small>
-      </div>
-      <div class="form-field">
-        <p-float-label>
-          <input type="text" pInputText id="surname-mobile" formControlName="surname" autocomplete="given-name">
-          <label for="surname-mobile">Prenume (obligatoriu)</label>
-        </p-float-label>
-        <small class="field-error" *ngIf="showError('surname', 'required')">Prenumele este obligatoriu.</small>
-      </div>
-      <div class="form-field">
-        <p-float-label>
-          <input type="tel" inputmode="numeric" pInputText id="phoneNumberMobile" formControlName="phoneNumber" autocomplete="tel">
-          <label for="phoneNumberMobile">Telefon (obligatoriu)</label>
-        </p-float-label>
-        <small class="field-error" *ngIf="showError('phoneNumber', 'required')">Telefonul este obligatoriu.</small>
-        <small class="field-error" *ngIf="showError('phoneNumber', 'pattern')">Numărul de telefon trebuie să conțină doar cifre.</small>
-        <small class="field-error" *ngIf="!showError('phoneNumber', 'pattern') && showError('phoneNumber', 'minlength')">Numărul de telefon trebuie să aibă minimum 10 cifre.</small>
-      </div>
-      <div class="form-field">
-        <p-float-label>
-          <input type="email" pInputText id="mail-mobile" formControlName="mail" autocomplete="email">
-          <label for="mail-mobile">E-mail (obligatoriu)</label>
-        </p-float-label>
-        <small class="field-error" *ngIf="showError('mail', 'required')">Adresa de e-mail este obligatorie.</small>
-        <small class="field-error" *ngIf="showError('mail', 'email')">Adresa de e-mail nu este validă.</small>
-      </div>
-
-      <div class="form-field">
-        <p-float-label>
-          <textarea rows="5" pInputTextarea formControlName="details" id="details_mobile"></textarea>
-          <label for="details_mobile">Detalii (obligatoriu)</label>
-        </p-float-label>
-        <small class="field-error" *ngIf="showError('details', 'required')">Spune-ne pe scurt ce cauți.</small>
-      </div>
-
-      <div class="property-type-section">
-        <h2 class="property-type-title">Ce cauți?</h2>
-        <div class="property-type-options">
-          <!-- Alt nume de grup decât pe desktop: radiourile native cu același name formau un singur grup peste ambele
-               variante, iar varianta vizibilă rămânea nebifată nativ (cititoarele de ecran anunțau „nebifat”). -->
-          <div class="property-type-option">
-            <p-radioButton [autofocus]="false" name="propertyTypeMobile" [value]="PropertyType.HOUSE" formControlName="propertyType" inputId="optHouseMobile"></p-radioButton>
-            <label for="optHouseMobile" class="pill-label">CASĂ</label>
+    <div class="fp__card">
+      @if (sent) {
+        <div class="fp-done" tabindex="-1">
+          <div class="fp-notice">
+            <svg class="fp-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="M22 4 12 14l-3-3"/></svg>
+            <p><strong>Mulțumim! Am primit cererea ta.</strong><br>Te contactăm noi, la telefonul sau e-mailul lăsat de tine.</p>
           </div>
-          <div class="property-type-option">
-            <p-radioButton [autofocus]="false" name="propertyTypeMobile" [value]="PropertyType.LAND" formControlName="propertyType" inputId="optLandMobile"></p-radioButton>
-            <label for="optLandMobile" class="pill-label">TEREN</label>
+          <dl class="fp-sent">
+            <div><dt>Nume</dt><dd>{{ sent.name }} {{ sent.surname }}</dd></div>
+            <div><dt>Telefon</dt><dd>{{ sent.phone }}</dd></div>
+            <div><dt>E-mail</dt><dd>{{ sent.mail }}</dd></div>
+            <div><dt>Cauți</dt><dd>{{ sent.propertyType === PropertyType.LAND ? 'Teren' : 'Casă' }}</dd></div>
+            <div><dt>Detalii</dt><dd>{{ sent.details }}</dd></div>
+          </dl>
+          <div class="fp-actions">
+            <a class="fp-btn" routerLink="/proprietati">Vezi proprietățile</a>
+            <button type="button" class="fp-btn fp-btn--ghost" (click)="newRequest()">Trimite altă cerere</button>
           </div>
         </div>
-      </div>
+      } @else {
+        <div class="fp-form" [formGroup]="formGroup">
+          @if (summary.length) {
+            <div class="fp-summary" tabindex="-1">
+              <h2>{{ summary.length === 1 ? 'Mai e un câmp de corectat' : 'Mai sunt ' + summary.length + ' câmpuri de corectat' }}</h2>
+              <ul>
+                @for (item of summary; track item.id) {
+                  <li><button type="button" class="fp-textbtn" (click)="focusField(item.id)">{{ item.message }}</button></li>
+                }
+              </ul>
+            </div>
+          }
 
-      <div class="consent-row-mobile">
-        <p-checkbox [autofocus]="false" formControlName="terms" [binary]="true" inputId="terms_mobile" ariaLabelledBy="consent-text-mobile"></p-checkbox>
-        <p class="consent-text consent-mobile" id="consent-text-mobile"><label for="terms_mobile">Sunt de acord cu</label> <button type="button" class="link-button" (click)="openTermenii()">termenii și condițiile</button> și <button type="button" class="link-button" (click)="openPolitica()">politica de confidențialitate</button> (obligatoriu)</p>
-      </div>
-      <small class="field-error field-error--consent" *ngIf="showError('terms', 'required')">Bifează acordul ca să-ți putem trimite variante.</small>
-<!--      //TODO dezactivat temporar-->
-<!--      <div [formGroup]="formGroup" style="display: flex; align-items: center; gap: 0.5rem; padding-left: 0.5rem; margin-top: 0.5rem;">-->
-<!--        <p-checkbox formControlName="newsletter" [binary]="true" inputId="newsletter_mobile"></p-checkbox>-->
-<!--        <h4 style="padding-left: 0.5rem">Mă abonez la newsletter</h4>-->
-<!--      </div>-->
+          <div class="fp-grid">
+            <div class="fp-field" [class.is-invalid]="errorFor('name')">
+              <label for="name">Nume <span class="fp-req">(obligatoriu)</span></label>
+              <input class="fp-input" type="text" id="name" formControlName="name" autocomplete="family-name" aria-required="true"
+                     [attr.aria-invalid]="errorFor('name') ? 'true' : null" [attr.aria-describedby]="describedBy('name')">
+              @if (errorFor('name'); as message) { <span class="fp-err" id="name-err">{{ message }}</span> }
+            </div>
+            <div class="fp-field" [class.is-invalid]="errorFor('surname')">
+              <label for="surname">Prenume <span class="fp-req">(obligatoriu)</span></label>
+              <input class="fp-input" type="text" id="surname" formControlName="surname" autocomplete="given-name" aria-required="true"
+                     [attr.aria-invalid]="errorFor('surname') ? 'true' : null" [attr.aria-describedby]="describedBy('surname')">
+              @if (errorFor('surname'); as message) { <span class="fp-err" id="surname-err">{{ message }}</span> }
+            </div>
+            <div class="fp-field" [class.is-invalid]="errorFor('phoneNumber')">
+              <label for="phoneNumber">Telefon <span class="fp-req">(obligatoriu)</span></label>
+              <input class="fp-input" type="tel" inputmode="numeric" id="phoneNumber" formControlName="phoneNumber" autocomplete="tel" aria-required="true"
+                     [attr.aria-invalid]="errorFor('phoneNumber') ? 'true' : null" [attr.aria-describedby]="describedBy('phoneNumber', 'phoneNumber-hint')">
+              <span class="fp-hint" id="phoneNumber-hint">Doar cifre, minimum 10.</span>
+              @if (errorFor('phoneNumber'); as message) { <span class="fp-err" id="phoneNumber-err">{{ message }}</span> }
+            </div>
+            <div class="fp-field" [class.is-invalid]="errorFor('mail')">
+              <label for="mail">E-mail <span class="fp-req">(obligatoriu)</span></label>
+              <input class="fp-input" type="email" id="mail" formControlName="mail" autocomplete="email" aria-required="true"
+                     [attr.aria-invalid]="errorFor('mail') ? 'true' : null" [attr.aria-describedby]="describedBy('mail')">
+              @if (errorFor('mail'); as message) { <span class="fp-err" id="mail-err">{{ message }}</span> }
+            </div>
 
-      <span>
-        <button type="button" style="background: #f59533; border-color: #f59533; color: #0b2f6b; margin-bottom: 1.25rem;" pButton pRipple label="HAI ÎN SAT" class="p-button-success" (click)="sendRequest()"></button>
-      </span>
+            <fieldset class="fp-field fp-span-2" [class.is-invalid]="errorFor('propertyType')"
+                      [attr.aria-describedby]="describedBy('propertyType')">
+              <legend>Ce cauți? <span class="fp-req">(obligatoriu)</span></legend>
+              <div class="fp-choice">
+                <label for="optHouse"><input type="radio" id="optHouse" name="propertyType" formControlName="propertyType" [value]="PropertyType.HOUSE"><span>Casă</span></label>
+                <label for="optLand"><input type="radio" id="optLand" name="propertyType" formControlName="propertyType" [value]="PropertyType.LAND"><span>Teren</span></label>
+              </div>
+              @if (errorFor('propertyType'); as message) { <span class="fp-err" id="propertyType-err">{{ message }}</span> }
+            </fieldset>
+
+            <div class="fp-field fp-span-2" [class.is-invalid]="errorFor('details')">
+              <label for="details">Detalii <span class="fp-req">(obligatoriu)</span></label>
+              <textarea class="fp-input fp-textarea" id="details" rows="5" formControlName="details" aria-required="true"
+                        [attr.aria-invalid]="errorFor('details') ? 'true' : null" [attr.aria-describedby]="describedBy('details', 'details-hint')"></textarea>
+              <span class="fp-hint" id="details-hint">Zona preferată, suprafața, bugetul, ce contează pentru tine.</span>
+              @if (errorFor('details'); as message) { <span class="fp-err" id="details-err">{{ message }}</span> }
+            </div>
+
+            <!-- TODO scos temporar: bifa pentru newsletter (controlul `newsletter` a rămas în formular). -->
+            <div class="fp-field fp-span-2" [class.is-invalid]="errorFor('terms')">
+              <div class="fp-check">
+                <input type="checkbox" id="terms" formControlName="terms" aria-required="true" aria-labelledby="terms-text"
+                       [attr.aria-invalid]="errorFor('terms') ? 'true' : null" [attr.aria-describedby]="describedBy('terms')">
+                <!-- Termenii și politica se deschid în ferestre peste pagină, fără să se piardă ce s-a completat. Textul simplu stă
+                     în etichete separate, iar linkurile între ele: cu linkurile în etichetă, Chrome pe telefon muta atingerea de pe
+                     text pe cel mai apropiat link, în loc să bifeze căsuța. Numele căsuței e toată propoziția (aria-labelledby).
+                     Sunt linkuri, nu butoane, ca să se rupă la capăt de rând ca textul. Spațiile stau în etichete, pentru că
+                     Angular șterge spațiul singur dintre două elemente. -->
+                <p class="fp-check__text" id="terms-text"><label for="terms">Sunt de acord cu </label><a class="fp-link" href="#termeni-si-conditii" (click)="openTermenii($event)">termenii și condițiile</a><label for="terms"> și cu </label><a class="fp-link" href="#politica-de-confidentialitate" (click)="openPolitica($event)">politica de confidențialitate</a><label for="terms" class="fp-req"> (obligatoriu)</label></p>
+              </div>
+              @if (errorFor('terms'); as message) { <span class="fp-err" id="terms-err">{{ message }}</span> }
+            </div>
+          </div>
+
+          @if (sendFailed) {
+            <p class="fp-failed" role="alert">Cererea nu a putut fi trimisă. Ce ai completat a rămas aici; încearcă din nou peste câteva minute.</p>
+          }
+          <button type="button" class="fp-btn fp-btn--block" [disabled]="sending" (click)="sendRequest()">{{ sending ? 'Se trimite…' : 'Hai în sat' }}</button>
+          <small class="fp-private">
+            <svg class="fp-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+            <span>Datele tale rămân confidențiale.</span>
+          </small>
+        </div>
+      }
     </div>
   </div>
-</div>
-
-</div>
 </div>

@@ -14,6 +14,8 @@ import {Toast} from "primeng/toast";
 import { SeoService } from './service/seo.service';
 import { CookieBannerComponent } from './cookie-consent/cookie-banner.component';
 import { ConsentService } from './cookie-consent/consent.service';
+import { COOKIE_CATEGORIES } from './cookie-consent/cookie-list';
+import { CONTACT_LINKS } from './utils/contact-links';
 
 @Component({
   selector: 'app-root',
@@ -38,16 +40,12 @@ export class AppComponent implements OnInit {
   faInstagram = faInstagram;
   faSquareFacebook = faSquareFacebook;
 
-  /** Adresele rețelelor și ale emailului, folosite în antet, subsol și fereastra Contact. */
-  readonly links = {
-    facebook: 'https://www.facebook.com/profile.php?id=61560478122728',
-    instagram: 'https://www.instagram.com/hai.in.sat',
-    tiktok: 'https://www.tiktok.com/@hai.in.sat',
-    // Forma ASCII a domeniului: unele programe de email nu acceptă diacritice în adresă.
-    mailto: 'mailto:contact@xn--hai-n-sat-t5a.ro',
-  };
+  /** Adresele rețelelor și ale emailului, folosite în antet, subsol și politici (aceleași ca pe pagina Contact). */
+  readonly links = CONTACT_LINKS;
 
-  contact: boolean = false;
+  /** Lista din „Politica de cookies”: aceeași ca în fereastra „Setări cookie-uri”. */
+  readonly cookieCategories = COOKIE_CATEGORIES;
+
   cookies: boolean = false;
   termenii: boolean = false;
   politica: boolean = false;
@@ -69,10 +67,6 @@ export class AppComponent implements OnInit {
 
   showCookies() {
     this.cookies = true;
-  }
-
-  showContact() {
-    this.contact = true;
   }
 
   /** „Setări cookie-uri” din subsol: alegerea se poate schimba (și retrage) oricând, la fel de ușor ca la început. */

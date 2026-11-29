@@ -1,0 +1,31 @@
+<div class="cp">
+  <div class="cp__split">
+    <div>
+      <span class="cp__eyebrow">Contact</span>
+      <h1 class="cp__title">Contactează-ne și hai în sat!</h1>
+      <p class="cp__lead">Sună, scrie sau găsește-ne pe rețelele sociale. Dacă știi deja ce cauți, formularul e cea mai scurtă cale.</p>
+      <div class="cp__actions">
+        <a class="cp-btn" routerLink="/gaseste-mi-locul">Caut o proprietate</a>
+        <a class="cp-btn cp-btn--ghost" routerLink="/proprietati" [fragment]="ownerFormFragment">Am o proprietate de vânzare</a>
+      </div>
+    </div>
+
+    <ul class="cp__list" aria-label="Date de contact">
+      @for (row of rows; track row.href) {
+        <li>
+          <a [href]="row.href" [attr.target]="row.external ? '_blank' : null" [attr.rel]="row.external ? 'noopener' : null">
+            <svg class="cp__icon cp__icon--lead" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path [attr.d]="row.icon"/></svg>
+            <span class="cp__text">
+              <strong>{{ row.title }}</strong>
+              <span>{{ row.sub }}</span>
+              @if (row.external) {
+                <span class="cp__hidden">, se deschide într-o filă nouă</span>
+              }
+            </span>
+            <svg class="cp__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path [attr.d]="row.external ? icons.external : icons.arrow"/></svg>
+          </a>
+        </li>
+      }
+    </ul>
+  </div>
+</div>

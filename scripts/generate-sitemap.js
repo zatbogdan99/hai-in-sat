@@ -26,6 +26,7 @@ const STATIC_PAGES = [
   { path: '/sate/costesti', changefreq: 'monthly', priority: '0.7' },
   { path: '/sate/barbatesti', changefreq: 'monthly', priority: '0.7' },
   { path: '/gaseste-mi-locul', changefreq: 'monthly', priority: '0.7' },
+  { path: '/contact', changefreq: 'yearly', priority: '0.5' },
 ];
 
 const DIACRITICS_MAP = {

@@ -172,12 +172,13 @@ async function runViewport(viewport) {
     assert.equal(await page.locator('[autofocus]').count(), 0, 'Buttons, radios and checkboxes must not acquire native autofocus on page load');
     assert.equal(result.initialMenuFocus.focused, false, 'Mobile menu must not steal initial focus');
     await capture(page, viewport.name, 'home');
-    // TASK-133: subsolul are doar rețelele sociale și cele 4 butoane legale.
+    // TASK-133: subsolul are doar rețelele sociale, cele 4 butoane legale și linkul spre pagina Contact.
     assert.deepEqual(await page.locator('footer.site-footer > *').evaluateAll(nodes => nodes.map(node => node.className)), ['footer-social', 'footer-legal']);
-    assert.equal(await page.locator('footer.site-footer a[href^="/"], footer.site-footer a[href^="tel:"]').count(), 0);
+    assert.deepEqual(await page.locator('footer.site-footer a[href^="/"]').evaluateAll(nodes => nodes.map(node => node.getAttribute('href'))), ['/contact']);
+    assert.equal(await page.locator('footer.site-footer a[href^="tel:"]').count(), 0);
     assert.equal(await page.locator('.footer-social a').count(), 3);
     assert.equal(await page.locator('.footer-legal button').count(), 4);
-    pass('homepage and footer with social links and legal buttons only');
+    pass('homepage and footer with social links, legal buttons and the Contact link only');
     if (viewport.width < 600) {
       for(let tab=0;tab<10 && !(await page.locator('button.topbar__menu-button').evaluate(el => el === document.activeElement));tab++) await page.keyboard.press('Tab');
       const keyboardFocus = await page.locator('button.topbar__menu-button').evaluate(el => {
@@ -257,7 +258,7 @@ async function runViewport(viewport) {
       await page.locator('button.topbar__menu-button').click();
       await page.locator('.mobile-menu-panel a[href="/gaseste-mi-locul"]').click();
     } else await page.locator('.nav-chips a[href="/gaseste-mi-locul"]').click();
-    await page.locator('.form-hero-title').waitFor();
+    await page.locator('app-form-page h1').waitFor();
     await capture(page, viewport.name, 'home-form');
     const visible = selector => page.locator(`${selector}:visible`);
     await visible('input[formcontrolname="name"]').fill('Test');
@@ -265,18 +266,18 @@ async function runViewport(viewport) {
     await visible('input[formcontrolname="phoneNumber"]').fill('0700000000');
     await visible('input[formcontrolname="mail"]').fill('task132@example.test');
     await visible('textarea[formcontrolname="details"]').fill('Cerere locală pentru verificarea dependențelor.');
-    await page.locator('label.pill-label:visible', {hasText:'TEREN'}).click();
-    await visible('input[type="checkbox"]').check();
-    await page.getByRole('button',{name:'HAI ÎN SAT',exact:true}).filter({visible:true}).click();
-    await page.getByText('Formularul a fost trimis cu succes').first().waitFor();
+    await page.locator('app-form-page').getByLabel('Teren', {exact:true}).check();
+    await page.locator('app-form-page #terms').check();
+    await page.getByRole('button',{name:'Hai în sat',exact:true}).click();
+    await page.getByText('Mulțumim! Am primit cererea ta.').waitFor();
     assert.ok(report.requests.some(r => r.viewport === viewport.name && r.url === '/home-form' && r.method === 'POST' && JSON.parse(r.body).propertyType === 'land'));
     pass('home form radio/checkbox and mocked submission');
-    // Pagina /contact-us a fost scoasă: butonul Contact din subsol deschide fereastra pe orice ecran.
-    await page.locator('.footer-legal button', {hasText:'Contact'}).click();
-    await page.locator('.p-dialog .contact-info a[href="tel:+40728140628"]').waitFor();
+    // Linkul Contact din subsol duce la pagina Contact, pe orice ecran.
+    await page.locator('.footer-legal a', {hasText:'Contact'}).click();
+    await page.waitForURL(`${origin}/contact`);
+    await page.locator('app-contact-page a[href="tel:+40728140628"]').waitFor();
     await capture(page, viewport.name, 'contact');
-    await page.keyboard.press('Escape');
-    pass('footer contact dialog');
+    pass('footer contact page');
     await go('/proprietati');
     assert.equal(await page.locator('p-button button[autofocus]').count(), 0, 'Direct properties load must not autofocus buttons');
     pass('direct home/properties loads preserve initial focus');

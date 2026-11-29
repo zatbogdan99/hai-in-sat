@@ -3,7 +3,7 @@
     <div class="cc-bar__inner">
       <div class="cc-bar__text">
         <h2 id="cc-bar-title" class="cc-title">Cookie-uri pe Hai în sat</h2>
-        <p>Folosim cookie-uri necesare, ca site-ul să funcționeze. Cu acordul tău, folosim și cookie-uri Google, Meta și TikTok:
+        <p>Folosim cookie-uri necesare, ca site-ul să funcționeze. Cu acordul tău, folosim și cookie-uri Google, Microsoft, Meta și TikTok:
           pentru statistici despre vizite, pentru a măsura reclamele noastre și pentru videoclipurile YouTube. Poți schimba
           alegerea oricând, din „Setări cookie-uri”, în subsolul paginii. Detalii în
           <button type="button" class="cc-link" (click)="openPolicy.emit()">Politica de cookies</button>.</p>
@@ -11,7 +11,7 @@
       <div class="cc-actions">
         <button type="button" class="cc-btn cc-btn--main" (click)="consent.acceptAll()">Accept toate</button>
         <button type="button" class="cc-btn cc-btn--main" (click)="consent.refuseAll()">Refuz toate</button>
-        <button type="button" class="cc-btn cc-btn--ghost" (click)="consent.openSettings()">Aleg eu</button>
+        <button type="button" class="cc-btn cc-btn--ghost" (click)="consent.openSettings()">Preferințe</button>
       </div>
     </div>
   </section>
@@ -30,31 +30,46 @@
   [breakpoints]="{ '767px': '100vw' }"
   [visible]="consent.settingsOpen()"
   (visibleChange)="closeSettings($event)">
-  <!-- La deschidere, PrimeNG mută focusul pe primul element focalizabil: primul comutator, nu un link din text. -->
+  <!-- La deschidere, PrimeNG mută focusul pe primul buton din conținut: primul comutator. „Vezi cookie-urile” e un
+       <summary>, pe care PrimeNG nu-l ia drept primul element, dar la care se ajunge normal cu Tab. -->
   <p class="cc-intro">Alege ce accepți. Cookie-urile necesare rămân mereu active, pentru că fără ele site-ul nu
     funcționează. Alegerea ta se păstrează 12 luni și o poți schimba oricând.</p>
 
-  <div class="cc-cat">
-    <div class="cc-cat__head">
-      <span class="cc-cat__name">Necesare</span>
-      <span class="cc-pill">Mereu active</span>
-    </div>
-    <p>Țin minte alegerea ta de aici și autentificarea în pagina de administrare. Nu trimit date nimănui.</p>
-  </div>
   @for (cat of categories; track cat.key) {
     <div class="cc-cat">
       <div class="cc-cat__head">
-        <span class="cc-cat__name" [id]="'cc-cat-' + cat.key">{{ cat.name }}<span class="cc-cat__who">{{ cat.who }}</span></span>
-        <button type="button" class="cc-switch" role="switch"
-                [attr.aria-checked]="draft()[cat.key]"
-                [attr.aria-labelledby]="'cc-cat-' + cat.key"
-                (click)="toggle(cat.key)"></button>
+        <span class="cc-cat__name" [id]="'cc-cat-' + cat.key">{{ cat.name }}@if (cat.who) {<span class="cc-cat__who">{{ cat.who }}</span>}</span>
+        @if (cat.key === 'necesare') {
+          <span class="cc-pill">Mereu active</span>
+        } @else {
+          <button type="button" class="cc-switch" role="switch"
+                  [attr.aria-checked]="draft()[cat.key]"
+                  [attr.aria-labelledby]="'cc-cat-' + cat.key"
+                  (click)="toggle(cat.key)"></button>
+        }
       </div>
       <p>{{ cat.text }}</p>
+      <!-- Aceeași listă ca în „Politica de cookies” (cookie-list.ts). -->
+      <details class="cc-list">
+        <summary>Vezi cookie-urile</summary>
+        <ul>
+          @for (cookie of cat.cookies; track cookie.name) {
+            <li>
+              <span class="cc-list__name">{{ cookie.name }}</span>
+              <span class="cc-list__meta">{{ cookie.who }} · {{ cookie.duration }}</span>
+              <span>{{ cookie.what }}</span>
+            </li>
+          }
+        </ul>
+      </details>
     </div>
   }
-  <p>Lista completă a cookie-urilor e în
+  <p>Mai multe detalii sunt în
     <button type="button" class="cc-link" (click)="openPolicy.emit()">Politica de cookies</button>.</p>
+  @if (receipt(); as r) {
+    <!-- Codul sub care alegerea e notată în evidența de pe server; vizitatorul îl poate cita într-o cerere. -->
+    <p class="cc-receipt">Ultima ta alegere: {{ r.date }}. Cod: {{ r.id }}</p>
+  }
 
   <ng-template #footer>
     <div class="cc-dialog__actions">

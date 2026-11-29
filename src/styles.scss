@@ -92,6 +92,15 @@ body {
   padding: 0;
 }
 
+/* Paginile Contact și Găsește-mi locul au fundalul lor (crem) până la subsol, și pe ecranele unde sunt mai scurte
+   decât spațiul dintre antet și subsol. Ca coloană flex, `.app-main` le dă tot spațiul acesta, iar pagina își pune
+   conținutul la mijloc. */
+.app-main:has(> app-contact-page, > app-form-page) {
+  display: flex;
+  flex-direction: column;
+  background-color: #f4efe5;
+}
+
 /* Întărire pentru iOS Safari: aplică explicit schema luminoasă pe html/body */
 html, body {
   color-scheme: light !important;

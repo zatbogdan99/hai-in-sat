@@ -1,4 +1,4 @@
-import { Component, DestroyRef, inject, OnInit, PLATFORM_ID } from '@angular/core';
+import { afterNextRender, Component, DestroyRef, inject, NgZone, OnInit, PLATFORM_ID } from '@angular/core';
 import { isPlatformServer } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { LoadingService } from "../service/loading-service/loading-service.service";
@@ -18,7 +18,7 @@ import {
   Validators
 } from "@angular/forms";
 import { DataViewModule } from "primeng/dataview";
-import { ActivatedRoute, RouterLink } from "@angular/router";
+import { ActivatedRoute, Router, RouterLink } from "@angular/router";
 import { PropertyApiService } from "../service/property-api/property-api.service";
 import { PropertyDTO } from "../dto/property.dto";
 import { SelectButtonModule } from 'primeng/selectbutton';
@@ -39,6 +39,7 @@ import { LoggerService } from "../service/logger.service";
 import { SSR_RENDER_STATE } from '../ssr-render-state';
 import { stripPhones } from '../utils/strip-phones.util';
 import { Subscription } from 'rxjs';
+import { finalize } from 'rxjs/operators';
 import { AngleDoubleLeftIcon } from 'primeng/icons/angledoubleleft';
 import { AngleLeftIcon } from 'primeng/icons/angleleft';
 import { AngleRightIcon } from 'primeng/icons/angleright';
@@ -51,6 +52,8 @@ const NO_PHOTO_IMAGE = 'assets/fara-fotografie.svg';
  * care pica cu 500). Rămân în starea transferată, iar browserul le afișează imediat după încărcare.
  */
 const SSR_INLINE_IMAGE_LIMIT = 150 * 1024;
+/** Cu /proprietati#vreau-si-eu (butonul „Am o proprietate de vânzare” din pagina Contact) se deschide „Vreau și eu!”. */
+export const OWNER_FORM_FRAGMENT = 'vreau-si-eu';
 
 const trimControlValue = (control: AbstractControl | null | undefined): string => {
   const value = control?.value;
@@ -113,6 +116,8 @@ export class PropertiesComponent implements OnInit {
   private readonly ssrRenderState = inject(SSR_RENDER_STATE, { optional: true });
   private readonly isServer = isPlatformServer(inject(PLATFORM_ID));
   private readonly prefetching = new Set<string>();
+  private readonly router = inject(Router);
+  private readonly zone = inject(NgZone);
 
   options = [
     { label: 'Listă', value: 'list' },
@@ -162,6 +167,20 @@ export class PropertiesComponent implements OnInit {
     this.filteredPropertyTypeOptions = this.propertyTypeOptions.slice();
 
     this.displayGalleria = false;
+
+    // Fereastra se deschide abia în browser, după hidratare: în HTML-ul de pe server nu există, iar #… nu ajunge
+    // la server. afterNextRender rulează în afara zonei Angular, deci schimbarea trece prin zone.run.
+    afterNextRender(() => this.zone.run(() => this.openOwnerFormFromLink()));
+  }
+
+  /** Venit din pagina Contact („Am o proprietate de vânzare”): deschide „Vreau și eu!” și scoate #vreau-si-eu din adresă. */
+  private openOwnerFormFromLink(): void {
+    if (this.route.snapshot?.fragment !== OWNER_FORM_FRAGMENT) {
+      return;
+    }
+    this.showAddPropertyModal();
+    // Fără fragment, Înapoi sau reîncărcarea paginii nu mai deschid fereastra singure. Filtrul și pagina rămân.
+    void this.router.navigate([], { relativeTo: this.route, queryParamsHandling: 'preserve', replaceUrl: true });
   }
 
   ngOnInit(): void {
@@ -208,7 +227,11 @@ export class PropertiesComponent implements OnInit {
 
     this.loadingService.loadingOn();
     this.propertiesRequest = this.propertyApiService.getPropertiesPage(page, size, propertyType)
-      .pipe(takeUntilDestroyed(this.destroyRef))
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        // Și când cererea se anulează (pleci de pe pagină înainte de răspuns): altfel rotița rămânea peste pagina următoare.
+        finalize(() => this.loadingService.loadingOff())
+      )
       .subscribe({
       next: (resp) => {
         const content = Array.isArray(resp?.content) ? resp.content : [];

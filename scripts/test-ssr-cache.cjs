@@ -186,11 +186,11 @@ async function main() {
     assert.equal(moved.status, 301, `${old} must redirect permanently`);
     assert.equal(moved.headers.location, '/');
   }
-  // Pagina de contact a fost scoasă: adresa veche duce permanent la prima pagină.
+  // Adresa veche a paginii de contact duce permanent la pagina Contact de acum.
   for (const old of ['/contact-us', '/contact-us/']) {
     const moved = await request(old);
     assert.equal(moved.status, 301, `${old} must redirect permanently`);
-    assert.equal(moved.headers.location, '/');
+    assert.equal(moved.headers.location, '/contact');
   }
   // „Vezi zona” a fost scoasă; terenurile ei sunt anunțuri în /proprietati.
   for (const old of ['/see-the-area', '/see-the-area/']) {
@@ -283,14 +283,18 @@ async function main() {
   }
   // TASK-118: toate rutele statice, plus un anunț cu telefoane în nume/descriere.
   for (const url of ['/', '/gaseste-mi-locul', '/sate/horezu', '/oltenia-de-sub-munte',
-    '/proprietati', '/satul-lunii', '/login', '/add-property']) {
+    '/proprietati', '/satul-lunii', '/contact', '/login', '/add-property']) {
     const result = await request(url);
     const { nodes } = verifySeoPhones(result);
-    // Telefonul oficial stă în fereastra Contact (nu e în HTML-ul SSR); orice link tel: randat e numărul oficial.
+    // Telefonul oficial stă pe pagina Contact; orice link tel: randat e numărul oficial. Pe pagina Contact linkul
+    // are și eticheta „Telefon”, deci se compară doar cifrele.
     const phones = nodes.filter(node => node.tagName === 'a' && attr(node, 'href')?.startsWith('tel:'));
     for (const phone of phones) {
       assert.equal(attr(phone, 'href'), 'tel:+40728140628');
-      assert.equal(textContent(phone).replace(/\s/g, ''), '0728140628');
+      assert.equal(textContent(phone).replace(/\D/g, ''), '0728140628');
+    }
+    if (url === '/contact') {
+      assert.equal(phones.length, 1, '/contact must show the official phone');
     }
   }
   const seoProperty = {

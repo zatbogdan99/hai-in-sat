@@ -21,6 +21,7 @@ describe('AppComponent', () => {
       { path: 'login', component: LoginComponent },
       { path: 'public', component: PublicTestPage },
       { path: 'proprietati', component: PublicTestPage },
+      { path: 'contact', component: PublicTestPage },
       { path: 'denied', component: PublicTestPage, canActivate: [() => false] },
       { path: '**', component: NotFoundComponent }
     ])],
@@ -39,7 +40,7 @@ describe('AppComponent', () => {
     expect(app.title).toEqual('hai-in-sat');
   });
 
-  it('exposes the logo and desktop menu as real links, without a page-link block in the footer', () => {
+  it('exposes the logo and desktop menu as real links, and only Contact as a page link in the footer', () => {
     const fixture = TestBed.createComponent(AppComponent);
     fixture.detectChanges();
     const root = fixture.nativeElement as HTMLElement;
@@ -49,7 +50,8 @@ describe('AppComponent', () => {
       '/oltenia-de-sub-munte', '/satul-lunii', '/proprietati', '/gaseste-mi-locul'
     ]);
     expect(root.querySelector('nav.footer-links')).toBeNull();
-    expect(root.querySelectorAll('footer.site-footer a[href^="/"]').length).toBe(0);
+    expect(Array.from(root.querySelectorAll('footer.site-footer a[href^="/"]')).map(link => link.getAttribute('href')))
+      .toEqual(['/contact']);
   });
 
   it('keeps only the social networks and the legal buttons in the footer, all social links real', () => {
@@ -104,7 +106,7 @@ describe('AppComponent', () => {
     expect(navigateSpy).not.toHaveBeenCalled();
   });
 
-  it('keeps legal actions and Contact as keyboard-usable buttons that open dialogs without changing route', () => {
+  it('keeps the legal actions as keyboard-usable buttons that open dialogs without changing route', () => {
     const fixture = TestBed.createComponent(AppComponent);
     fixture.detectChanges();
     const navigateSpy = spyOn(TestBed.inject(Router), 'navigateByUrl').and.resolveTo(true);
@@ -112,15 +114,13 @@ describe('AppComponent', () => {
     const byText = (text: string) => buttons.find(button => button.nativeElement.textContent.trim() === text)!;
 
     expect(buttons.map(button => button.nativeElement.textContent.trim())).toEqual([
-      'Politica de confidențialitate', 'Termenii și condițiile', 'Politica de cookies', 'Setări cookie-uri', 'Contact'
+      'Politica de confidențialitate', 'Termenii și condițiile', 'Politica de cookies', 'Setări cookie-uri'
     ]);
     byText('Politica de confidențialitate').nativeElement.click();
-    byText('Contact').nativeElement.click();
     byText('Setări cookie-uri').nativeElement.click();
     fixture.detectChanges();
 
     expect(fixture.componentInstance.politica).toBeTrue();
-    expect(fixture.componentInstance.contact).toBeTrue();
     expect(TestBed.inject(ConsentService).settingsOpen()).toBeTrue();
     expect(navigateSpy).not.toHaveBeenCalled();
 
@@ -129,19 +129,25 @@ describe('AppComponent', () => {
     fixture.detectChanges();
   });
 
-  it('shows the official phone and email in the Contact dialog', async () => {
+  it('opens the Contact page from the footer, after the legal buttons and with the same look', async () => {
     const fixture = TestBed.createComponent(AppComponent);
     fixture.detectChanges();
-    fixture.debugElement.queryAll(By.css('.footer-legal button'))
-      .find(button => button.nativeElement.textContent.trim() === 'Contact')!.nativeElement.click();
-    fixture.detectChanges();
-    await fixture.whenStable();
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/public');
     fixture.detectChanges();
 
-    const contact = document.querySelector('.contact-info')!;
-    expect(contact.querySelector('a[href^="tel:"]')?.getAttribute('href')).toBe('tel:+40728140628');
-    expect(contact.querySelector('a[href^="tel:"]')?.textContent?.trim()).toBe('0728 140 628');
-    expect(contact.querySelector('a[href^="mailto:"]')?.getAttribute('href')).toBe('mailto:contact@xn--hai-n-sat-t5a.ro');
+    const legal = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('.footer-legal > *'));
+    const contact = legal[legal.length - 1] as HTMLAnchorElement;
+    expect(contact.tagName).toBe('A');
+    expect(contact.classList).toContain('footer-chip');
+    expect(contact.textContent?.trim()).toBe('Contact');
+    expect(contact.getAttribute('href')).toBe('/contact');
+    // Fereastra Contact nu mai există: datele sunt pe pagină.
+    expect(document.querySelector('.contact-info')).toBeNull();
+
+    contact.click();
+    await fixture.whenStable();
+    expect(router.url).toBe('/contact');
   });
 
   it('renders real links in the opened mobile menu and closes it after navigation', async () => {

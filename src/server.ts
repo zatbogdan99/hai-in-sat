@@ -83,7 +83,7 @@ export function app(): express.Express {
         // Google Ads, Meta Pixel și TikTok Pixel (etichetele din containerul GTM-N3527C3S).
         "script-src 'self' 'unsafe-inline' https://www.youtube.com https://www.gstatic.com https://www.googleapis.com " +
         'https://*.googletagmanager.com https://www.googleadservices.com https://googleads.g.doubleclick.net ' +
-        'https://www.google.com https://connect.facebook.net https://*.tiktok.com; ' +
+        'https://www.google.com https://connect.facebook.net https://*.tiktok.com https://*.clarity.ms; ' +
         // Fontul Libre Baskerville e servit de pe site (assets/fonts), nu de la Google Fonts.
         "style-src 'self' 'unsafe-inline'; " +
         // data: pentru fontul de iconițe PrimeIcons, încorporat în CSS.
@@ -93,7 +93,9 @@ export function app(): express.Express {
         "media-src 'self' https://storage.googleapis.com; " +
         "connect-src 'self' https://hai-in-sat-api.lm.r.appspot.com https://*.firebaseio.com https://*.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com " +
         'https://*.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com ' +
-        'https://www.google.com https://*.doubleclick.net https://www.facebook.com https://connect.facebook.net https://*.tiktok.com; ' +
+        'https://www.google.com https://*.doubleclick.net https://www.facebook.com https://connect.facebook.net https://*.tiktok.com ' +
+        // Microsoft Clarity (pornit din GTM, doar cu acord pentru statistici).
+        'https://*.clarity.ms https://c.bing.com; ' +
         'frame-src https://www.youtube.com https://www.youtube-nocookie.com https://*.googletagmanager.com https://td.doubleclick.net; ' +
         // Fără report-uri, politica Report-Only nu avea unde raporta (Safari avertiza pe fiecare pagină).
         'report-uri /csp-report;',
@@ -138,10 +140,9 @@ export function app(): express.Express {
     res.redirect(301, '/');
   });
 
-  // Pagina /contact-us a fost scoasă: adresele vechi (Google, linkuri externe) ajung pe prima pagină,
-  // de unde fereastra Contact (butonul din subsol) dă telefonul și emailul.
+  // Adresa veche a paginii de contact (Google, linkuri externe) duce la pagina Contact de acum.
   server.get(['/contact-us', '/contact-us/'], (_req: express.Request, res: express.Response) => {
-    res.redirect(301, '/');
+    res.redirect(301, '/contact');
   });
 
   // Pagina „Vezi zona” a fost scoasă: terenurile din ramura „Cumpără” sunt anunțuri în /proprietati,

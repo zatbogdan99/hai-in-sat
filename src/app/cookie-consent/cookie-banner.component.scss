@@ -164,6 +164,80 @@
   white-space: nowrap;
 }
 
+/* „Vezi cookie-urile”: lista categoriei, pliată. */
+.cc-list {
+  margin-top: 0.5rem;
+
+  summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    cursor: pointer;
+    list-style: none;
+    font-size: var(--fs-small);
+    font-weight: 700;
+    color: #047857;
+    border-radius: 4px;
+
+    &::-webkit-details-marker { display: none; }
+
+    &::before {
+      content: '';
+      border: 0.3rem solid transparent;
+      border-right-width: 0;
+      border-left-color: currentColor;
+      transition: transform 0.15s;
+    }
+
+    &:focus-visible {
+      outline: 3px solid #005baa;
+      outline-offset: 2px;
+    }
+  }
+
+  &[open] summary::before { transform: rotate(90deg); }
+
+  ul {
+    list-style: none;
+    margin: 0.5rem 0 0;
+    padding: 0.65rem 0.8rem;
+    background: #f8f5ee;
+    border-radius: 8px;
+  }
+
+  li + li {
+    margin-top: 0.6rem;
+    padding-top: 0.6rem;
+    border-top: 1px solid #e7dfcf;
+  }
+
+  li span {
+    display: block;
+    font-size: var(--fs-small);
+    line-height: 1.5;
+    color: #334155;
+    overflow-wrap: anywhere;
+  }
+
+  .cc-list__name {
+    font-weight: 700;
+    color: #111827;
+  }
+
+  /* slate-600: contrast 7:1 pe fundalul listei. */
+  .cc-list__meta {
+    font-size: max(0.8125rem, var(--fs-min));
+    color: #475569;
+  }
+}
+
+.cc-dialog .cc-receipt {
+  margin-top: 0.75rem;
+  font-size: max(0.8125rem, var(--fs-min));
+  color: #64748b;
+  overflow-wrap: anywhere;
+}
+
 .cc-switch {
   position: relative;
   flex-shrink: 0;

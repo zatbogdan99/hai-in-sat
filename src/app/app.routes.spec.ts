@@ -15,7 +15,8 @@ describe('appRoutes', () => {
   it('serves the public pages on Romanian paths', () => {
     const paths = appRoutes.filter(route => route.component).map(route => route.path);
     expect(paths).toEqual(jasmine.arrayContaining([
-      'gaseste-mi-locul', 'oltenia-de-sub-munte', 'proprietati', 'proprietati/:id/:slug', 'proprietati/:id', 'satul-lunii', 'sate/:slug'
+      'gaseste-mi-locul', 'oltenia-de-sub-munte', 'proprietati', 'proprietati/:id/:slug', 'proprietati/:id', 'satul-lunii', 'sate/:slug',
+      'contact'
     ]));
     for (const old of ['homes', 'under-the-mountain', 'properties', 'property/:id/:slug', 'property/:id', 'village-of-the-month']) {
       expect(appRoutes.find(route => route.path === old)?.component).withContext(old).toBeUndefined();
@@ -33,6 +34,7 @@ describe('appRoutes', () => {
       ['/property/abc', '/proprietati/abc'],
       ['/see-the-area', '/proprietati'],
       ['/info-page', '/oltenia-de-sub-munte'],
+      ['/contact-us', '/contact'],
     ];
     for (const [old, target] of cases) {
       await router.navigateByUrl(old);

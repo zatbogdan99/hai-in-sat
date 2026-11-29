@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ActivatedRoute, convertToParamMap } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { BehaviorSubject, of, Subject, throwError } from 'rxjs';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
@@ -21,7 +21,7 @@ describe('PropertiesComponent', () => {
   let ssrRenderState: SsrRenderState;
   let queryParamMap: BehaviorSubject<ReturnType<typeof convertToParamMap>>;
 
-  const createComponent = (queryParams: Record<string, string> = {}) => {
+  const createComponent = (queryParams: Record<string, string> = {}, fragment?: string) => {
     TestBed.resetTestingModule();
     ssrRenderState = createSsrRenderState();
     propertyApiService = jasmine.createSpyObj<PropertyApiService>('PropertyApiService', ['getPropertiesPage']);
@@ -53,7 +53,8 @@ describe('PropertiesComponent', () => {
           useValue: {
             queryParamMap: queryParamMap.asObservable(),
             snapshot: {
-              queryParamMap: convertToParamMap(queryParams)
+              queryParamMap: convertToParamMap(queryParams),
+              fragment
             }
           }
         }
@@ -64,6 +65,43 @@ describe('PropertiesComponent', () => {
     fixture = TestBed.createComponent(PropertiesComponent);
     component = fixture.componentInstance;
   };
+
+  it('opens „Vreau și eu!” when the Contact page links here with #vreau-si-eu, then drops the fragment', async () => {
+    createComponent({ type: 'house' }, 'vreau-si-eu');
+    const navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(component.displayModal).toBeTrue();
+    expect(navigate).toHaveBeenCalledWith([], jasmine.objectContaining({ queryParamsHandling: 'preserve', replaceUrl: true }));
+  });
+
+  it('keeps „Vreau și eu!” closed on a plain visit', async () => {
+    createComponent();
+    const navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(component.displayModal).toBeFalse();
+    expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it('turns the shared spinner off when the page is left before the list arrives', async () => {
+    createComponent();
+    const pending = new Subject<never>();
+    propertyApiService.getPropertiesPage.and.returnValue(pending.asObservable());
+    const loading = TestBed.inject(LoadingService);
+    let spinner = false;
+    loading.loading$.subscribe(value => spinner = value);
+
+    fixture.detectChanges();
+    expect(spinner).withContext('while the list loads').toBeTrue();
+
+    // Altă pagină: cererea se anulează, iar rotița nu mai trebuie să rămână peste pagina următoare.
+    fixture.destroy();
+    expect(spinner).withContext('after leaving the page').toBeFalse();
+    expect(pending.observed).toBeFalse();
+  });
 
   it('does not cache an empty page caused by a failed API request during SSR', () => {
     createComponent();
