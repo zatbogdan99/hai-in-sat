@@ -107,6 +107,9 @@ export function app(): express.Express {
   server.post('/csp-report', express.json({
     type: ['application/csp-report', 'application/reports+json', 'application/json'],
     limit: '16kb',
+    // Browserele nu comprimă rapoartele. O cerere cu Content-Encoding e refuzată (415) înainte de decomprimare, unde
+    // body-parser a avut o problemă care putea opri serverul (GHSA-27r3-jxmh-p828, reparată în 1.20.9).
+    inflate: false,
   }), (req: express.Request, res: express.Response) => {
     console.warn('[CSP] ' + JSON.stringify(req.body ?? null).slice(0, 2000));
     res.status(204).end();
